@@ -174,11 +174,127 @@
         </div>
     </footer>
 
-    <!-- WhatsApp Float Button -->
-    <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $settings['site_whatsapp'] ?? ''); ?>" class="whatsapp-float" target="_blank">
-        <i class="fab fa-whatsapp"></i>
-        <span>Chat with us</span>
-    </a>
+    <!-- WhatsApp Integration Widget -->
+    <?php
+    $whatsappNumber = preg_replace('/[^0-9]/', '', $settings['site_whatsapp'] ?? '919876543210');
+    $businessName = $settings['site_name'] ?? 'Sevens Gold';
+    ?>
+
+    <!-- WhatsApp Chat Widget -->
+    <div class="whatsapp-widget" id="whatsappWidget">
+        <div class="whatsapp-widget-header">
+            <div class="header-info">
+                <div class="header-avatar">
+                    <i class="fab fa-whatsapp"></i>
+                </div>
+                <div class="header-text">
+                    <strong><?php echo $businessName; ?></strong>
+                    <span><i class="fas fa-circle"></i> Online</span>
+                </div>
+            </div>
+            <button class="widget-close" onclick="closeWhatsAppWidget()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <div class="whatsapp-widget-body">
+            <div class="chat-bubble">
+                <p>Hello! 👋</p>
+                <p>Welcome to <?php echo $businessName; ?>. How can we assist you today?</p>
+                <span class="bubble-time"><?php echo date('h:i A'); ?></span>
+            </div>
+
+            <div class="quick-replies">
+                <p>Select an option or type your message:</p>
+                <button onclick="sendQuickMessage('inquiry')">
+                    <i class="fas fa-gem"></i> Product Inquiry
+                </button>
+                <button onclick="sendQuickMessage('goldrate')">
+                    <i class="fas fa-coins"></i> Gold Rate
+                </button>
+                <button onclick="sendQuickMessage('appointment')">
+                    <i class="fas fa-calendar"></i> Book Visit
+                </button>
+                <button onclick="sendQuickMessage('custom')">
+                    <i class="fas fa-magic"></i> Custom Design
+                </button>
+                <button onclick="sendQuickMessage('bridal')">
+                    <i class="fas fa-ring"></i> Bridal Jewelry
+                </button>
+            </div>
+        </div>
+
+        <div class="whatsapp-widget-footer">
+            <input type="text" id="waMessage" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendCustomMessage()">
+            <button onclick="sendCustomMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- WhatsApp Toggle Button -->
+    <button class="whatsapp-toggle" id="whatsappToggle" onclick="toggleWhatsAppWidget()">
+        <i class="fab fa-whatsapp" id="waIcon"></i>
+        <span class="wa-badge">1</span>
+    </button>
+
+    <script>
+    const WA_NUMBER = '<?php echo $whatsappNumber; ?>';
+    const WA_MESSAGES = {
+        inquiry: "Hello! I'm interested in your jewelry collection. Could you help me find something special?",
+        goldrate: "Hello! What is today's gold rate for 22K and 24K?",
+        appointment: "Hello! I'd like to book an appointment to visit your showroom. When would be a good time?",
+        custom: "Hello! I'm interested in getting a custom jewelry piece designed. Can you guide me through the process?",
+        bridal: "Hello! I'm looking for bridal jewelry. Could you share your bridal collection details?"
+    };
+
+    function toggleWhatsAppWidget() {
+        const widget = document.getElementById('whatsappWidget');
+        const toggle = document.getElementById('whatsappToggle');
+        const icon = document.getElementById('waIcon');
+        const badge = toggle.querySelector('.wa-badge');
+
+        widget.classList.toggle('active');
+
+        if (widget.classList.contains('active')) {
+            icon.className = 'fas fa-times';
+            badge.style.display = 'none';
+        } else {
+            icon.className = 'fab fa-whatsapp';
+        }
+    }
+
+    function closeWhatsAppWidget() {
+        document.getElementById('whatsappWidget').classList.remove('active');
+        document.getElementById('waIcon').className = 'fab fa-whatsapp';
+    }
+
+    function sendQuickMessage(type) {
+        const msg = WA_MESSAGES[type] || WA_MESSAGES.inquiry;
+        window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    function sendCustomMessage() {
+        const input = document.getElementById('waMessage');
+        const msg = input.value.trim();
+        if (msg) {
+            window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+            input.value = '';
+        }
+    }
+
+    // Product inquiry helper (used in product pages)
+    function inquireProduct(name, sku) {
+        const msg = "Hello! I'm interested in:\n\n*" + name + "*\nSKU: " + sku + "\n\nPlease share more details.";
+        window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+    }
+
+    // Share product on WhatsApp
+    function shareProduct(name, url) {
+        const msg = "Check out this beautiful piece from Sevens Gold!\n\n" + name + "\n" + url;
+        window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    }
+    </script>
 
     <!-- Search Modal -->
     <div class="modal fade" id="searchModal" tabindex="-1">

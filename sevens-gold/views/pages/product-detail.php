@@ -100,15 +100,32 @@
                         <?php endif; ?>
                     </div>
 
-                    <!-- Actions -->
-                    <div class="product-actions-detail">
-                        <a href="https://wa.me/<?php echo preg_replace('/[^0-9]/', '', $settings['site_whatsapp'] ?? ''); ?>?text=I'm interested in <?php echo urlencode($product['name']); ?> (<?php echo $product['sku']; ?>)" class="btn btn-whatsapp-lg" target="_blank">
+                    <!-- WhatsApp Actions -->
+                    <div class="product-wa-actions">
+                        <button class="btn-wa-inquiry" onclick="inquireProduct('<?php echo addslashes($product['name']); ?>', '<?php echo $product['sku']; ?>')">
                             <i class="fab fa-whatsapp"></i> Enquire on WhatsApp
-                        </a>
-                        <button class="btn btn-enquiry" data-bs-toggle="modal" data-bs-target="#enquiryModal">
-                            <i class="fas fa-envelope"></i> Send Enquiry
+                        </button>
+                        <button class="btn-wa-share" onclick="shareProduct('<?php echo addslashes($product['name']); ?>', window.location.href)" title="Share on WhatsApp">
+                            <i class="fas fa-share-alt"></i>
                         </button>
                     </div>
+
+                    <!-- Other Actions -->
+                    <div class="product-actions-detail mt-3">
+                        <button class="btn btn-enquiry" data-bs-toggle="modal" data-bs-target="#enquiryModal">
+                            <i class="fas fa-envelope"></i> Send Email Enquiry
+                        </button>
+                        <button class="btn btn-outline-gold" onclick="bookAppointmentForProduct()">
+                            <i class="fas fa-calendar-check"></i> Book Viewing
+                        </button>
+                    </div>
+
+                    <script>
+                    function bookAppointmentForProduct() {
+                        const msg = "Hello! I would like to book an appointment to view:\n\n*<?php echo addslashes($product['name']); ?>*\nSKU: <?php echo $product['sku']; ?>\n\nPlease let me know available slots.";
+                        window.open('https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(msg), '_blank');
+                    }
+                    </script>
 
                     <!-- Description -->
                     <?php if ($product['description']): ?>
